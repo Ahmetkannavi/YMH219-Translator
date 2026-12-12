@@ -6,6 +6,7 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        Application.Run(new MainForm(new TranslationService(client)));
     }
 }
