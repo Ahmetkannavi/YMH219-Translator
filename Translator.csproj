@@ -9,6 +9,7 @@
     <ApplicationIcon>Assets/app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Kontroller/**/*.cs" />
     <EmbeddedResource Include="Assets/mark.png" />
   </ItemGroup>
 </Project>
