@@ -6,6 +6,7 @@ namespace Translator;
 internal sealed partial class MainForm : Form
 {
     private readonly TranslationService service;
+    private readonly List<HistoryItem> history = [];
     private CancellationTokenSource? pending;
     private Language Source => (Language)from.SelectedItem!;
     private Language Target => (Language)to.SelectedItem!;
@@ -15,6 +16,7 @@ internal sealed partial class MainForm : Form
         this.service = service;
         BuildLayout();
         translate.Click += async (_, _) => await TranslateOrCancel();
+        historyButton.Click += (_, _) => OpenHistory();
         swap.Click += (_, _) => Swap();
         clear.Click += (_, _) => { input.Clear(); input.Focus(); };
         copy.Click += (_, _) => CopyResult();
@@ -57,6 +59,18 @@ internal sealed partial class MainForm : Form
         input.Focus();
     }
 
+    private void OpenHistory()
+    {
+        using var dialog = new HistoryForm(history);
+        if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Selected is not { } item) return;
+        from.SelectedItem = item.From;
+        to.SelectedItem = item.To;
+        input.Text = item.Original;
+        output.Text = item.Result;
+        copy.Enabled = true;
+        ShowStatus("Çeviri oturum geçmişinden açıldı.");
+    }
+
     private void CopyResult()
     {
         try { Clipboard.SetText(output.Text); ShowStatus("Çeviri panoya kopyalandı."); }
@@ -67,7 +81,7 @@ internal sealed partial class MainForm : Form
     {
         progress.Visible = busy;
         input.ReadOnly = busy;
-        from.Enabled = to.Enabled = clear.Enabled = swap.Enabled = !busy;
+        historyButton.Enabled = from.Enabled = to.Enabled = clear.Enabled = swap.Enabled = !busy;
         translate.Text = busy ? "İptal" : "Çevir";
     }
 
@@ -83,6 +97,8 @@ internal sealed partial class MainForm : Form
         {
             string result = await service.TranslateAsync(input.Text, Source, Target, request.Token);
             request.Token.ThrowIfCancellationRequested();
+            history.Insert(0, new HistoryItem(Source, Target, input.Text, result, DateTime.Now));
+            if (history.Count > 50) history.RemoveAt(history.Count - 1);
             output.Text = result;
             copy.Enabled = true;
             ShowStatus($"Çeviri tamamlandı.   {Source} → {Target}");

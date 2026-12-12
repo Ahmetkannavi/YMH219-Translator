@@ -12,6 +12,7 @@ internal sealed partial class MainForm
     private readonly TextBox input = Editor("Kaynak metin", false);
     private readonly TextBox output = Editor("Çeviri sonucu", true);
     private readonly Button translate = ActionButton("Çevir", true);
+    private readonly Button historyButton = ActionButton("Geçmiş");
     private readonly Button swap = ActionButton("Dilleri değiştir");
     private readonly Button clear = ActionButton("Temizle");
     private readonly Button copy = ActionButton("Kopyala");
@@ -99,7 +100,7 @@ internal sealed partial class MainForm
         Padding = new Padding(22, 16, 22, 12);
         var root = Grid([-100], [68, 16, -100, 6, 68, 26]);
         Controls.Add(root);
-        var header = Grid([72, -100, 146], [-100]);
+        var header = Grid([72, -100, 138, 12, 146], [-100]);
         using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("Translator.Assets.mark.png")!;
         using var logo = new Bitmap(stream);
         header.Controls.Add(new PictureBox
@@ -114,7 +115,10 @@ internal sealed partial class MainForm
         header.Controls.Add(brand, 1, 0);
         swap.Margin = new Padding(0, 12, 0, 12);
         swap.BackColor = Color.White;
-        header.Controls.Add(swap, 2, 0);
+        historyButton.Margin = swap.Margin;
+        historyButton.BackColor = Color.White;
+        header.Controls.Add(historyButton, 2, 0);
+        header.Controls.Add(swap, 4, 0);
         root.Controls.Add(header, 0, 0);
         var desks = Grid([-50, 14, -50], [-100]);
         desks.Controls.Add(Card("KAYNAK DİL", from, input, bytes, clear), 0, 0);
